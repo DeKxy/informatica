@@ -8,7 +8,7 @@ export default function CourseExperience({ slug, children }: { slug: string; chi
   const [comfortable, setComfortable] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLSpanElement>(null);
-  const presenting = params.get('presentation') === 'true';
+  const presenting = slug === 'history-ai' && params.get('presentation') === 'true';
   useEffect(() => {
     const node = root.current;
     if (!node || presenting) return;
@@ -21,12 +21,12 @@ export default function CourseExperience({ slug, children }: { slug: string; chi
       if (track.current) track.current.style.transform = `scaleX(${ratio})`;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
-    const observer = new ResizeObserver(schedule);
-    observer.observe(node);
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule);
+    observer?.observe(node);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     schedule();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
+    return () => { observer?.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
   }, [presenting]);
   return <div ref={root} className={`learning-surface ${comfortable ? 'reading-comfortable' : ''}`}>
     {!presenting && <div className="course-utilities">

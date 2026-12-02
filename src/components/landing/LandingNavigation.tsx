@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useLanguage } from '../../hooks/useLanguage';
 import { landingCopy } from '../../content/landing';
 
 export default function LandingNavigation() {
   const { lang, setLang, t } = useLanguage();
   const c = landingCopy[lang];
+  const { pathname } = useLocation();
+  const section = pathname.split('/')[1];
+  const navVariant = section === '' ? 'landing-nav-home' : section === 'learn' || section === 'practice' ? 'landing-nav-study' : '';
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => {
+    if (open) toggle.current?.focus({ preventScroll: true });
+    setOpen(false);
+  };
   useEffect(() => {
     if (!open) return;
     const escape = (event: KeyboardEvent) => {
@@ -22,10 +29,14 @@ export default function LandingNavigation() {
   const languages = <div className="landing-language" role="group" aria-label={t('langSwitch')}>
     {(['es','en'] as const).map(code => <button key={code} type="button" aria-pressed={lang === code} onClick={() => setLang(code)}>{code.toUpperCase()}</button>)}
   </div>;
-  const links = <><NavLink to="/learn" onClick={() => setOpen(false)}>{c.learn}</NavLink><NavLink to="/practice" onClick={() => setOpen(false)}>{c.practice}</NavLink><Link to="/#about" onClick={() => setOpen(false)}>{c.about}</Link></>;
-  return <header className="landing-nav">
+  const links = <>
+    <NavLink to="/learn" onClick={closeMenu}>{c.learn}</NavLink>
+    <NavLink to="/practice" onClick={closeMenu}>{c.practice}</NavLink>
+    <NavLink to="/about" onClick={closeMenu}>{c.about}</NavLink>
+  </>;
+  return <header className={`landing-nav ${navVariant}`.trim()}>
     <nav aria-label={t('navMain')} className="landing-nav-inner">
-      <Link className="landing-brand" to="/" onClick={() => setOpen(false)}><span className="landing-brand-symbol" aria-hidden="true">↗</span>TECH ACADEMY</Link>
+      <Link className="landing-brand" to="/" onClick={closeMenu}><span className="landing-brand-symbol" aria-hidden="true">↗</span>TECH ACADEMY</Link>
       <div className="landing-nav-links">{links}{languages}</div>
       <button ref={toggle} type="button" className="landing-menu-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="landing-mobile-nav">{c.menu}<span aria-hidden="true">{open ? '−' : '+'}</span></button>
     </nav>
@@ -36,5 +47,6 @@ export default function LandingNavigation() {
 export function LandingFooter() {
   const { lang } = useLanguage();
   const c = landingCopy[lang];
-  return <footer className="landing-footer landing-micro"><span>© 2026 TECH ACADEMY</span><div><Link to="/learn">{c.learn}</Link><Link to="/practice">{c.practice}</Link><Link to="/settings">{c.settings}</Link></div></footer>;
+  const { pathname } = useLocation();
+  return <footer className={`landing-footer landing-micro${pathname === '/' ? ' landing-footer-home' : ''}`}><span>© 2026 TECH ACADEMY</span><div><Link to="/learn">{c.learn}</Link><Link to="/practice">{c.practice}</Link></div></footer>;
 }

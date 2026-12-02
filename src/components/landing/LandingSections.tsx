@@ -7,7 +7,7 @@ export function LandingStatement() {
   const c = landingCopy[lang];
   return <section id="idea" className="landing-statement landing-section">
     <p className="landing-micro landing-reveal">{c.ideaLabel}</p>
-    <div className="statement-body landing-reveal"><span className="statement-symbol" aria-hidden="true">[↳]</span><div><h2>{c.idea}</h2><p>{c.ideaBody}</p></div></div>
+    <div className="statement-body landing-reveal"><h2>{c.idea}</h2><p>{c.ideaBody}</p></div>
     <div className="statement-steps">{c.steps.map(([title,body],i) => <div className="landing-reveal" key={i}><span className="landing-micro">0{i+1} /</span><h3>{title}</h3><p>{body}</p></div>)}</div>
   </section>;
 }
@@ -30,7 +30,10 @@ export function LandingManifesto() {
   return <section id="about" className="landing-manifesto landing-section">
     <p className="landing-micro landing-reveal">{c.aboutLabel}</p>
     <h2 className="landing-reveal">{c.aboutTitle}</h2>
-    <div className="manifesto-bottom landing-reveal"><span className="manifesto-sign" aria-hidden="true">ta↗</span><div><p>{c.aboutBody}</p><ul>{c.principles.map(item => <li key={item}>{item}</li>)}</ul></div></div>
+    <div className="manifesto-bottom landing-reveal">
+      <div><p>{c.aboutBody}</p><Link className="landing-text-link" to="/about">{c.about}</Link></div>
+      <ul>{c.principles.map(item => <li key={item}>{item}</li>)}</ul>
+    </div>
   </section>;
 }
 

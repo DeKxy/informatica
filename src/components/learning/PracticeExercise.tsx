@@ -5,12 +5,15 @@ import { setTopicCompleted, useCompletedTopics } from '../../features/learning/p
 import { useLanguage } from '../../hooks/useLanguage';
 
 type Draft = { answers: Record<string, string>; order: string[]; attempts: number };
+const unsavedDrafts = new Map<string, Draft>();
 const keyFor = (id: string) => `tech-academy:practice-draft:v1:${id}`;
 function fresh(exercise: Exercise): Draft {
   const ids = exercise.options.map(option => option.id);
   return { answers: {}, order: [ids[2], ids[0], ids[3], ids[1]].filter(Boolean), attempts: 0 };
 }
 function readDraft(exercise: Exercise): Draft {
+  const unsaved = unsavedDrafts.get(exercise.id);
+  if (unsaved) return unsaved;
   const fallback = fresh(exercise);
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(keyFor(exercise.id)) ?? 'null');
@@ -29,15 +32,21 @@ export default function PracticeExercise({ exercise, onNext, last }: { exercise:
   const completed = useCompletedTopics();
   const [draft, setDraft] = useState(() => readDraft(exercise));
   const [checked, setChecked] = useState(false);
-  const [storageFailed, setStorageFailed] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(() => unsavedDrafts.has(exercise.id));
   const feedback = useRef<HTMLDivElement>(null);
   const orderCorrect = draft.order.every((id, i) => id === exercise.options[i].id);
   const correct = exercise.kind === 'order' ? orderCorrect : exercise.prompts.every(prompt => draft.answers[prompt.id] === prompt.answer);
   const answered = exercise.kind === 'order' || exercise.prompts.every(prompt => !!draft.answers[prompt.id]);
   const update = (next: Draft) => {
     setDraft(next);
-    try { localStorage.setItem(keyFor(exercise.id), JSON.stringify(next)); setStorageFailed(false); }
-    catch { setStorageFailed(true); }
+    try {
+      localStorage.setItem(keyFor(exercise.id), JSON.stringify(next));
+      unsavedDrafts.delete(exercise.id);
+      setStorageFailed(false);
+    } catch {
+      unsavedDrafts.set(exercise.id, next);
+      setStorageFailed(true);
+    }
   };
   const choose = (id: string, value: string) => { update({ ...draft, answers: { ...draft.answers, [id]: value } }); setChecked(false); };
   const move = (index: number, direction: number) => {

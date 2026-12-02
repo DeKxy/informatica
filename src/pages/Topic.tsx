@@ -15,12 +15,14 @@ export default function TopicPage() {
   const { moduleSlug, topicId } = useParams();
   const { lang } = useLanguage();
   const completed = useCompletedTopics();
-  if (moduleSlug === 'history-ai' && topicId && (historyLessonIds.includes(topicId) || formerHistoryTopics[topicId])) return <Navigate to={`/learn/history-ai?lesson=${formerHistoryTopics[topicId] ?? topicId}`} replace />;
+  const legacyLesson = topicId && Object.hasOwn(formerHistoryTopics, topicId) ? formerHistoryTopics[topicId] : undefined;
+  const lesson = legacyLesson ?? (topicId && historyLessonIds.includes(topicId) ? topicId : undefined);
+  if (moduleSlug === 'history-ai' && lesson) return <Navigate to={`/learn/history-ai?lesson=${lesson}`} replace />;
   const module = learningModules.find((item) => item.slug === moduleSlug);
   const index = module?.topics.findIndex((item) => item.id === topicId) ?? -1;
   const topic = module?.topics[index];
   if (!module || !topic) {
-    return <section className="max-w-4xl mx-auto px-6 py-20"><h1 className="text-4xl font-bold">{lang === 'es' ? 'Tema no encontrado' : 'Topic not found'}</h1><Link to="/learn" className="text-cyan-300 underline">Learn</Link></section>;
+    return <section className="max-w-4xl mx-auto px-6 py-20"><h1 className="text-4xl font-bold">{lang === 'es' ? 'Tema no encontrado' : 'Topic not found'}</h1><Link to="/learn" className="text-cyan-300 underline">{lang === 'es' ? 'Volver a Aprendizaje' : 'Back to Learn'}</Link></section>;
   }
   const done = completed.includes(topic.id);
   const cyan = module.accent === 'cyan';

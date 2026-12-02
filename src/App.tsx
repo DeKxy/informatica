@@ -3,12 +3,14 @@ import { Routes, Route, Navigate } from 'react-router';
 import LanguageProvider from './i18n/LanguageProvider';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
-import Learn from './pages/Learn';
+import Settings from './pages/Settings';
+
+const About = lazy(() => import('./pages/About'));
+const Learn = lazy(() => import('./pages/Learn'));
 const ModulePage = lazy(() => import('./pages/Module'));
 const TopicPage = lazy(() => import('./pages/Topic'));
-import Practice from './pages/Practice';
-import PracticeModule from './pages/PracticeModule';
-import Settings from './pages/Settings';
+const Practice = lazy(() => import('./pages/Practice'));
+const PracticeModule = lazy(() => import('./pages/PracticeModule'));
 
 export default function App() {
   return (
@@ -16,6 +18,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="about" element={<About />} />
           <Route path="learn" element={<Learn />} />
           <Route path="learn/:moduleSlug" element={<ModulePage />} />
           <Route path="learn/:moduleSlug/:topicId" element={<TopicPage />} />

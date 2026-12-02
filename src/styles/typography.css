@@ -1,0 +1,123 @@
+.learn-cover h1,
+.practice-hub:not(.practice-course) .practice-cover h1 {
+  font-size: var(--text-ta-display);
+  font-weight: var(--text-ta-display--font-weight);
+  letter-spacing: var(--text-ta-display--letter-spacing);
+  line-height: var(--text-ta-display--line-height);
+}
+
+.learning-surface > article > header h1,
+.practice-course .practice-cover h1 {
+  font-size: var(--text-ta-page);
+  font-weight: var(--text-ta-page--font-weight);
+  letter-spacing: var(--text-ta-page--letter-spacing);
+  line-height: var(--text-ta-page--line-height);
+  text-wrap: balance;
+}
+
+.learn-hub .learn-territory .territory-content h3,
+.practice-hub :is(.practice-module h2, .practice-exercise h2),
+.learning-surface article h2 {
+  font-size: var(--text-ta-section);
+  font-weight: var(--text-ta-page--font-weight);
+  letter-spacing: var(--text-ta-section--letter-spacing);
+  line-height: var(--text-ta-section--line-height);
+  text-wrap: balance;
+}
+
+.learning-surface article h2:not(header h2, section > h2),
+.learning-surface article :is(h3, h4),
+.learning-surface .course-end-actions a,
+.learn-closing > p {
+  font-size: var(--text-ta-subhead);
+  font-weight: var(--text-ta-display--font-weight);
+  letter-spacing: var(--text-ta-subhead--letter-spacing);
+  line-height: var(--text-ta-subhead--line-height);
+}
+
+.learning-surface article h4 {
+  font-size: var(--text-ta-body);
+}
+
+.learning-surface {
+  --course-prose-size: var(--text-ta-body);
+  --course-prose-leading: var(--text-ta-body--line-height);
+  font-size: var(--text-ta-body);
+}
+
+.learning-surface.reading-comfortable {
+  --course-prose-size: max(1.0625rem, 1.075em);
+  --course-prose-leading: 1.95;
+}
+
+.learn-cover-bottom > p,
+.learn-hub .territory-content p,
+.practice-cover > p:not(.landing-micro),
+.practice-module > p:not(.landing-micro),
+.practice-brief {
+  max-width: 62ch;
+  font-size: var(--text-ta-body);
+  line-height: var(--text-ta-body--line-height);
+}
+
+.learning-surface article :where(p, li, dd):not(:where(.font-mono, .font-mono *, .text-xs, .text-sm, .text-xl, .text-2xl, .text-3xl, .text-4xl)) {
+  font-size: var(--course-prose-size);
+  line-height: var(--course-prose-leading);
+}
+
+.learning-surface article :where(header, section, .neo-card) > p:not(.font-mono),
+.learning-surface #lesson-panel section > div > p:not(.font-mono) {
+  max-width: 68ch;
+}
+
+.learning-surface article header > p.text-lg:not(.font-mono) {
+  font-size: max(1.0625rem, var(--course-prose-size));
+}
+
+.learn-cover-bottom > div > span:last-child,
+.practice-exercise :is(.practice-instruction, .practice-hint p, .practice-item-feedback, .practice-saved),
+.learning-surface article :is(p, dd):where(.text-xs, .text-sm):not(.font-mono, .font-mono *) {
+  font-family: var(--font-sans);
+  font-size: var(--text-ta-secondary);
+  line-height: var(--text-ta-secondary--line-height);
+}
+
+.learn-hub :is(.landing-text-link, .territory-link),
+.practice-hub :is(.landing-button, .landing-text-link, .territory-link, .practice-secondary, .practice-hint summary),
+.learning-surface :is(.neo-button, .course-utilities > button, .course-end-actions button, details > summary):not(.font-mono, .font-mono *) {
+  font-size: var(--text-ta-control);
+  font-weight: var(--text-ta-control--font-weight);
+  line-height: var(--text-ta-control--line-height);
+}
+
+.learning-surface article :is(nav a, nav button):not(.font-mono),
+.learning-surface .course-utilities > a,
+.landing-nav-study :is(.landing-nav-links, .landing-menu-toggle),
+.practice-course :is(.practice-course-nav button, .practice-course-progress > a) {
+  font-size: var(--text-ta-nav);
+  line-height: var(--text-ta-nav--line-height);
+}
+
+.learn-hub .landing-micro,
+.practice-hub .landing-micro,
+.learning-surface .course-utility-label,
+.learning-surface article .font-mono:is(.uppercase, .tracking-widest, .tracking-wider, .text-xs) {
+  font-family: var(--font-mono);
+  font-size: var(--text-ta-meta);
+  line-height: var(--text-ta-meta--line-height);
+  letter-spacing: var(--text-ta-meta--letter-spacing);
+}
+
+.learn-hub .learn-cover-bottom > div > span:last-child {
+  letter-spacing: normal;
+}
+
+.practice-exercise :is(legend, .practice-options label, select, .practice-order li > span:nth-child(2), .practice-result),
+.learning-surface article :is(legend, label, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"]), [role="status"], .course-feedback):not(.font-mono, .font-mono *) {
+  font-size: var(--text-ta-activity);
+  line-height: var(--text-ta-activity--line-height);
+}
+
+.practice-exercise legend {
+  font-weight: var(--text-ta-control--font-weight);
+}

@@ -20,48 +20,79 @@ const validIds = new Set<string>([
   'history-origins', 'history-computers', 'history-evolution',
   'history-internet', 'history-ai-intro', 'history-ai-future',
 ]);
-let cachedRaw: string | null = null;
-let cachedIds: string[] = [];
-let fallbackIds: string[] = [];
+const emptyIds: string[] = [];
+const pending = new Map<string, boolean>();
+let storedRaw: string | null = null;
+let storedIds = emptyIds;
+let snapshot = emptyIds;
+let dirty = false;
+
+function decodeProgress(raw: string | null): string[] {
+  if (raw === null) return emptyIds;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? [...new Set(parsed.filter((id): id is string => typeof id === 'string' && validIds.has(id)))]
+      : emptyIds;
+  } catch {
+    return emptyIds;
+  }
+}
 
 function readCompleted(): string[] {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw === cachedRaw) return cachedIds;
-    const parsed: unknown = JSON.parse(raw ?? '[]');
-    cachedIds = Array.isArray(parsed)
-      ? [...new Set(parsed.filter((id): id is string => typeof id === 'string' && validIds.has(id)))]
-      : [];
-    cachedRaw = raw;
-    return cachedIds;
+    if (raw !== storedRaw) {
+      storedRaw = raw;
+      storedIds = decodeProgress(raw);
+      dirty = true;
+    }
   } catch {
-    return fallbackIds;
+    // Keep the last readable snapshot when storage is blocked.
   }
+  if (dirty) {
+    if (pending.size) {
+      const merged = new Set(storedIds);
+      for (const [id, completed] of pending) {
+        if (completed) merged.add(id);
+        else merged.delete(id);
+      }
+      snapshot = [...merged];
+    } else {
+      snapshot = storedIds;
+    }
+    dirty = false;
+  }
+  return snapshot;
 }
 
 function subscribe(listener: () => void) {
+  const onStorage = ({ key }: StorageEvent) => {
+    if (key === KEY || key === null) listener();
+  };
   window.addEventListener(EVENT, listener);
-  window.addEventListener('storage', listener);
+  window.addEventListener('storage', onStorage);
   return () => {
     window.removeEventListener(EVENT, listener);
-    window.removeEventListener('storage', listener);
+    window.removeEventListener('storage', onStorage);
   };
 }
 
-export const useCompletedTopics = () => useSyncExternalStore(subscribe, readCompleted, () => []);
+export const useCompletedTopics = () => useSyncExternalStore(subscribe, readCompleted, () => emptyIds);
 
 export function setTopicCompleted(id: string, completed: boolean) {
   if (!validIds.has(id)) return;
-  const next = new Set(readCompleted());
-  if (completed) next.add(id);
-  else next.delete(id);
-  fallbackIds = [...next];
-  cachedIds = fallbackIds;
+  pending.set(id, completed);
+  dirty = true;
+  const next = readCompleted();
+  const raw = JSON.stringify(next);
   try {
-    cachedRaw = JSON.stringify(fallbackIds);
-    localStorage.setItem(KEY, cachedRaw);
+    localStorage.setItem(KEY, raw);
+    storedRaw = raw;
+    storedIds = next;
+    pending.clear();
   } catch {
-    cachedRaw = null;
+    // The session keeps the change and can retry on the next progress update.
   }
   window.dispatchEvent(new Event(EVENT));
 }

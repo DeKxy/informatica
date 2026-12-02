@@ -9,7 +9,7 @@ export default function Home() {
   const root = useRef<HTMLDivElement>(null);
   useLandingMotion(root);
   return (
-    <div className="landing" ref={root}>
+    <div className="landing landing-home" ref={root}>
       <Hero />
       <LandingStatement />
       <ModuleShowcase />

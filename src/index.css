@@ -34,6 +34,39 @@
   }
 }
 
+/* The study views use the landing's Inter and Fira Code theme families.
+   The cover, reading and activity roles have different limits on scale. */
+@theme static {
+  --text-ta-display: clamp(2.25rem, 7.25vw, 7.6rem);
+  --text-ta-display--font-weight: 600;
+  --text-ta-display--letter-spacing: -.075em;
+  --text-ta-display--line-height: .96;
+  --text-ta-page: clamp(2rem, 5vw, 4rem);
+  --text-ta-page--font-weight: 500;
+  --text-ta-page--letter-spacing: -.055em;
+  --text-ta-page--line-height: 1.08;
+  --text-ta-section: clamp(1.75rem, 3.65vw, 3rem);
+  --text-ta-section--letter-spacing: -.045em;
+  --text-ta-section--line-height: 1.12;
+  --text-ta-subhead: clamp(1.25rem, 2vw, 1.625rem);
+  --text-ta-subhead--letter-spacing: -.025em;
+  --text-ta-subhead--line-height: 1.25;
+  --text-ta-body: 1rem;
+  --text-ta-body--line-height: 1.7;
+  --text-ta-secondary: .875rem;
+  --text-ta-secondary--line-height: 1.6;
+  --text-ta-control: .875rem;
+  --text-ta-control--font-weight: 600;
+  --text-ta-control--line-height: 1.5;
+  --text-ta-nav: .875rem;
+  --text-ta-nav--line-height: 1.5;
+  --text-ta-meta: .6875rem;
+  --text-ta-meta--letter-spacing: .065em;
+  --text-ta-meta--line-height: 1.6;
+  --text-ta-activity: 1rem;
+  --text-ta-activity--line-height: 1.6;
+}
+
 html {
   scroll-behavior: smooth;
   background-color: var(--color-bg-main);

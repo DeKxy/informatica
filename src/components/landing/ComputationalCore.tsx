@@ -23,64 +23,126 @@ function CircuitPlane({ network = false }: { network?: boolean }) {
   );
 }
 
-export default function ComputationalCore({ expanded }: { expanded: boolean }) {
+export default function ComputationalCore() {
   const root = useRef<HTMLDivElement>(null);
+  const orientation = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = root.current;
-    const hero = node?.closest('section');
-    if (!node || !hero) return;
+    const artboard = node?.parentElement;
+    const plane = orientation.current;
+    if (!node || !artboard || !plane) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const fine = window.matchMedia('(pointer: fine)');
+    const fine = window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
     let frame = 0;
     let visible = true;
-    let px = 0;
-    let py = 0;
-    const paint = () => {
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let lastFrame: number | null = null;
+    let pendingPointer: { x: number; y: number } | null = null;
+    let scrollDirty = true;
+    let pointerDirty = false;
+    let depth = -1;
+    const canMove = () => visible && !document.hidden && !reduced.matches && fine.matches;
+
+    const paint = (time: number) => {
       frame = 0;
-      if (!visible || document.hidden || reduced.matches) return;
-      const bounds = hero.getBoundingClientRect();
-      node.style.setProperty('--unfold', String(Math.min(1, Math.max(0, -bounds.top / bounds.height))));
-      node.style.setProperty('--pointer-x', `${px * 5}deg`);
-      node.style.setProperty('--pointer-y', `${py * 4}deg`);
+      if (!canMove()) return;
+
+      if (pendingPointer) {
+        const bounds = artboard.getBoundingClientRect();
+        targetX = Math.max(-.5, Math.min(.5, (pendingPointer.x - bounds.left) / bounds.width - .5));
+        targetY = Math.max(-.5, Math.min(.5, (pendingPointer.y - bounds.top) / bounds.height - .5));
+        pendingPointer = null;
+      }
+      if (scrollDirty) {
+        const bounds = artboard.getBoundingClientRect();
+        // Peel the layers apart as the reader scrolls past the sculpture.
+        const start = Math.min(window.innerHeight * .22, bounds.height * .38);
+        const progress = Math.max(0, Math.min(1, (start - bounds.top) / (start + bounds.height * .4)));
+        const nextDepth = Math.round(progress * progress * (3 - 2 * progress) * 200);
+        if (nextDepth !== depth) {
+          node.style.setProperty('--unfold', String(nextDepth / 1000));
+          depth = nextDepth;
+        }
+        scrollDirty = false;
+      }
+
+      if (!pointerDirty && lastFrame === null) return;
+      pointerDirty = false;
+      // Frame-rate-independent damping gives the rigid assembly weight without overshoot.
+      const blend = 1 - Math.exp(-Math.min(32, lastFrame === null ? 16 : time - lastFrame) / 65);
+      currentX += (targetX - currentX) * blend;
+      currentY += (targetY - currentY) * blend;
+      const settling = Math.abs(targetX - currentX) > .001 || Math.abs(targetY - currentY) > .001;
+      if (!settling) {
+        currentX = targetX;
+        currentY = targetY;
+      }
+      plane.style.setProperty('--pointer-x', `${(currentX * 9).toFixed(3)}deg`);
+      plane.style.setProperty('--pointer-y', `${(currentY * 7).toFixed(3)}deg`);
+      lastFrame = settling ? time : null;
+      if (settling) schedule();
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const schedule = () => {
+      if (!frame && canMove()) frame = requestAnimationFrame(paint);
+    };
+    const onScroll = () => { scrollDirty = true; schedule(); };
     const pointer = (event: PointerEvent) => {
-      if (!fine.matches || reduced.matches) return;
-      const bounds = hero.getBoundingClientRect();
-      px = (event.clientX - bounds.left) / bounds.width - .5;
-      py = (event.clientY - bounds.top) / bounds.height - .5;
+      if (!canMove() || event.pointerType === 'touch') return;
+      pendingPointer = { x: event.clientX, y: event.clientY };
+      pointerDirty = true;
       schedule();
     };
-    const reset = () => { px = 0; py = 0; schedule(); };
+    const reset = () => {
+      pendingPointer = null;
+      targetX = targetY = 0;
+      pointerDirty = true;
+      schedule();
+    };
     const sync = () => {
-      node.classList.toggle('core-paused', !visible || document.hidden || reduced.matches);
-      if (reduced.matches) {
-        node.style.setProperty('--unfold', '0');
-        node.style.setProperty('--pointer-x', '0deg');
-        node.style.setProperty('--pointer-y', '0deg');
+      scrollDirty = true;
+      if (!canMove()) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        lastFrame = null;
+        pendingPointer = null;
+        pointerDirty = false;
+        depth = -1;
+        targetX = targetY = currentX = currentY = 0;
+        node.style.removeProperty('--unfold');
+        plane.style.removeProperty('--pointer-x');
+        plane.style.removeProperty('--pointer-y');
       } else schedule();
     };
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
-    observer.observe(hero);
-    window.addEventListener('scroll', schedule, { passive: true });
-    hero.addEventListener('pointermove', pointer, { passive: true });
-    hero.addEventListener('pointerleave', reset);
+    const observer = typeof IntersectionObserver === 'undefined'
+      ? undefined
+      : new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    observer?.observe(artboard);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    artboard.addEventListener('pointermove', pointer, { passive: true });
+    artboard.addEventListener('pointerleave', reset);
+    fine.addEventListener('change', sync);
     reduced.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
     sync();
     return () => {
-      cancelAnimationFrame(frame); observer.disconnect();
-      window.removeEventListener('scroll', schedule);
-      hero.removeEventListener('pointermove', pointer);
-      hero.removeEventListener('pointerleave', reset);
+      cancelAnimationFrame(frame); observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      artboard.removeEventListener('pointermove', pointer);
+      artboard.removeEventListener('pointerleave', reset);
+      fine.removeEventListener('change', sync);
       reduced.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
     };
   }, []);
   return (
-    <div ref={root} className={`computational-core ${expanded ? 'is-expanded' : ''}`} aria-hidden="true">
+    <div ref={root} className="computational-core" aria-hidden="true">
       <div className="core-ground" />
-      <div className="core-orientation"><div className="core-assembly">
+      <div ref={orientation} className="core-orientation"><div className="core-assembly">
         <div className="core-plane core-base"><CircuitPlane /></div>
         <div className="core-plane core-compute"><CircuitPlane /></div>
         <div className="core-plane core-algorithm"><CircuitPlane /></div>

@@ -6,6 +6,9 @@ import './styles/landing.css'
 import './styles/learn.css'
 import './styles/practice.css'
 import './styles/learning.css'
+import './styles/landing-home.css'
+import './styles/about.css'
+import './styles/typography.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

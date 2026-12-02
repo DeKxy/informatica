@@ -24,14 +24,14 @@ export default function ModuleShowcase() {
   const { lang } = useLanguage();
   const c = landingCopy[lang];
   return <section id="modules" className="landing-modules landing-section">
-    <div className="landing-section-heading landing-reveal"><p className="landing-micro">{c.modulesLabel}</p><h2>{c.modulesTitle}</h2><span className="section-marker" aria-hidden="true">↙</span></div>
+    <div className="landing-section-heading landing-reveal"><p className="landing-micro">{c.modulesLabel}</p><h2>{c.modulesTitle}</h2></div>
     {[
       { slug: 'cybersecurity', title: c.cyberTitle, text: c.cyberText, tags: c.cyberTags },
       { slug: 'history-ai', title: c.historyTitle, text: c.historyText, tags: c.historyTags },
     ].map((module, i) => <Link key={module.slug} className={`territory territory-${i} landing-reveal`} to={`/learn/${module.slug}`} aria-label={`${c.enter}: ${module.title.replace('\n', ' ')}`}>
       <div className="territory-top landing-micro"><span>MODULE_0{i+1}</span><span>{module.tags}</span></div>
       <div className="territory-content"><div><h3>{module.title}</h3><p>{module.text}</p></div><TerritoryArt history={i===1} /></div>
-      <div className="territory-bottom"><span className="territory-number" aria-hidden="true">0{i+1}</span><span className="territory-link">{c.enter}<span className="round-arrow" aria-hidden="true">↗</span></span></div>
+      <div className="territory-bottom"><span className="territory-link">{c.enter}<span className="round-arrow" aria-hidden="true">↗</span></span></div>
     </Link>)}
   </section>;
 }

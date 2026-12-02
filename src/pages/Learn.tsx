@@ -60,7 +60,7 @@ export default function Learn() {
           );
         })}
       </section>
-      <aside className="learn-closing"><span className="landing-micro">{es ? 'EXPLORA / COMPRENDE / EXPERIMENTA' : 'EXPLORE / UNDERSTAND / EXPERIMENT'}</span><p>{es ? 'Cada conexión abre una nueva pregunta.' : 'Every connection opens up a new question.'}</p><Link to="/#about" className="landing-text-link">{c.about}<span aria-hidden="true">↗</span></Link></aside>
+      <aside className="learn-closing"><span className="landing-micro">{es ? 'EXPLORA / COMPRENDE / EXPERIMENTA' : 'EXPLORE / UNDERSTAND / EXPERIMENT'}</span><p>{es ? 'Cada conexión abre una nueva pregunta.' : 'Every connection opens up a new question.'}</p><Link to="/about" className="landing-text-link">{c.about}<span aria-hidden="true">↗</span></Link></aside>
     </div>
   );
 }
